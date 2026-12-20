@@ -21,6 +21,26 @@ data/raw/
 
 Train covers days 0-4, test days 8-12. Validation is split by time: days 3-4 are held out.
 
+## Run
+
+```bash
+uv run python -m avito_search_ranking.train validate                # fit on days 0-2, score days 3-4
+uv run python -m avito_search_ranking.train submit --name catboost  # fit on all days, write data/submissions/catboost.csv
+```
+
+## Approach
+
+**Features** (`src/avito_search_ranking/features.py`) are computed on train and test together, the target is never used:
+
+- Text match between query and title: share of query words in the title, exactly and by the first 4 letters as a rough stemmer, Jaccard, share of query numbers found in the title, share of latin letters in the title, TF-IDF cosine on words and on char 3-grams
+- Item statistics across all searches where the item was shown: number of shows in total, per day and for the same query, mean, max and std of pctr, how the current pctr differs from the usual one, price changes, price vs the median for the query
+- Position within the search: rank and difference from the search mean and max for pctr, price, age, text match and item statistics, since only the order inside one search matters
+- Original user history features as is
+
+**Model** (`src/avito_search_ranking/train.py`): CatBoost with the YetiRank ranking loss, 1500 iterations, learning rate 0.03, depth 6. Searches without an action give no pairs to rank and are dropped from training. The final score is the mean of 3 seeds.
+
+**What did not help:** target encoding of items from other days (only about 11% of test items appear in train), other losses (QuerySoftMax, PairLogit, QueryRMSE were within 0.003 of YetiRank), deeper trees. Item statistics gave the largest gain, from 0.297 to 0.327 on validation.
+
 ## Submission
 
 Write `search_id,item_id,score` for every test pair to `data/submissions/<name>.csv`, then pack it:
@@ -37,3 +57,5 @@ The content of the `.txt` file is the answer for the checker.
 |---|---|---|
 | Random | 0.177 | - |
 | pctr | 0.263 | 0.262 |
+| CatBoost, text features | 0.297 | - |
+| + item statistics, 3 seeds | 0.329 | 0.320 |
