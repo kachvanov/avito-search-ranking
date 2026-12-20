@@ -82,7 +82,7 @@ The content of the `.txt` file is the answer for the checker.
 |---|---|---|
 | Random | 0.177 | - |
 | pctr | 0.263 | 0.262 |
-| CatBoost, text features | 0.297 | - |
+| CatBoost, text features | 0.297 | 0.299 |
 | + item statistics, 3 seeds | 0.329 | 0.320 |
 
 The submitted state is the tag `submitted`. Later commits change documentation only.
