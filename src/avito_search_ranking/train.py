@@ -23,7 +23,7 @@ PARAMS = dict(
     allow_writing_files=False,
     verbose=250,
 )
-SEEDS = [0]
+SEEDS = [0, 1, 2]
 VALID_DAYS = [3, 4]
 
 
